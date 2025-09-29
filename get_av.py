@@ -21,6 +21,8 @@ tripletes = np.column_stack((energia, aver))
 # np.savetxt('meanCS.dat', resultado, header='Energía (eV)    Mean CS (A^2)')
 
 nit = 50
+nspec = 3
+ndat = int(nit/nspec)+1
 avertot = np.zeros((len(dat1SAp[:,0]),nit))
 energia = dat1SAp[:,0]
 maxsigma = np.max(dat1SAp[:,1])
@@ -28,11 +30,13 @@ for i in range(len(dat1SAp[:,0])):
     if dat1SAp[i,0] <= 2.5 and tripletes[i,0] <= 2.5 and tripletes[i,0] > 0.0:
         # sing = (dat1SAp[i,1]/maxsigma)*0.1
         # avertot[i] = sing + tripletes[i,1]
-        for j in range(nit):
+        # dat1SAp[i,1] = (2*dat1SAp[i,1])*(2/5)
+        # dat1SAp[i,1] = (dat1SAp[i,1])*(2/5)
+        for j in range(0,nit,nspec):
             a = 0.001*(j+1)
             b = 1.0 - a
-            print(a,b)
+            print(a,b,j)
             avertot[i,j] = dat1SAp[i,1]*a + tripletes[i,1]*b
 # Guardar resultado
 resultado = np.column_stack((energia, avertot))
-np.savetxt('meanCS.dat', resultado)
+np.savetxt('mean_SingNoSOC_Trip.dat', resultado)
