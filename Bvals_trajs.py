@@ -42,6 +42,6 @@ def main():
         with open("Bmax_limits_by_energy.dat", "w") as f:
             f.write("Energy  BMAX  MaxImpactParam\n")
             for energy, bmax1, bmax2 in sorted(parent_results):
-                f.write(f"{energy:.2f} {bmax1:.6f} {bmax2:.6f}\n")
+                f.write(f"{energy:.5f} {bmax1:.6f} {bmax2:.6f}\n")
 
 main()

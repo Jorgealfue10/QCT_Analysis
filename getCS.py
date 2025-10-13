@@ -34,7 +34,7 @@ def main():
     if results:
         with open("sigma_by_energy.dat", "w") as f:
             for energy, sigma in sorted(results):
-                f.write(f"{energy:.2f} {sigma:.6f}\n")
+                f.write(f"{energy:.5f} {sigma:.6f}\n")
 
 if __name__ == "__main__":
     main()
