@@ -22,7 +22,9 @@ def is_valid_b_folder(folder):
         return False
 
 def process_energy_folder(energy_folder, parent_results):
+    print(energy_folder)
     energy_value = float(energy_folder.split("E")[-1])
+    print(energy_value)
     bmax_dirs = sorted(
         [b for b in glob.glob(os.path.join(energy_folder, "B*")) if is_valid_b_folder(b)],
         key=lambda x: float(os.path.basename(x).split("B")[-1])
@@ -34,17 +36,20 @@ def process_energy_folder(energy_folder, parent_results):
 
     for b_folder in bmax_dirs:
         b_val = float(os.path.basename(b_folder).split("B")[-1])
+        print(b_val)
         test_file = os.path.join(b_folder, "test_analys.out")
-        print(test_file)
+        # print(test_file)
 
         if os.path.isfile(test_file):
             bmax_val = extract_bmax(test_file)
+            print("AAA",test_file)
             if bmax_val is not None:
                 bvals.append(b_val)
                 ca_vals.append(bmax_val)
 
                 diff = b_val - bmax_val
                 if not found and diff >= 0.11:
+                    # print("AAA",b_val, bmax_val)
                     parent_results.append((energy_value, b_val, bmax_val*1.0))
                     found = True
 
@@ -58,7 +63,6 @@ def main():
     parent_results = []
 
     for energy_folder in sorted(glob.glob("E*")):
-        print(energy_folder)
         if os.path.isdir(energy_folder):
             process_energy_folder(energy_folder, parent_results)
 
@@ -66,6 +70,6 @@ def main():
     if parent_results:
         with open("Bmax_limits_by_energy.dat", "w") as f:
             for energy, bval, bmax in sorted(parent_results):
-                f.write(f"{energy:.2f} {bval:.2f} {bmax:.6f}\n")
+                f.write(f"{energy:.5f} {bval:.5f} {bmax:.6f}\n")
 
 main()
