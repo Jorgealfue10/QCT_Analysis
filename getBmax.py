@@ -49,7 +49,7 @@ def process_energy_folder(energy_folder, parent_results):
 
                 diff = b_val - bmax_val
                 if not found and diff >= 0.11:
-                    # print("AAA",b_val, bmax_val)
+                    print("AAA",b_val, bmax_val)
                     parent_results.append((energy_value, b_val, bmax_val*1.0))
                     found = True
 
