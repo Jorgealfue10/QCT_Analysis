@@ -2,40 +2,82 @@ import os
 import glob
 import re
 
-def extract_sigma_angstroms(filepath):
+
+CHANNELS = ("CA+B", "AB+C", "A+B+C")
+
+NUMBER_PATTERN = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][-+]?\d+)?"
+CHANNEL_PATTERN = "|".join(re.escape(channel) for channel in CHANNELS)
+
+
+def extract_channel_cross_sections(filepath):
+    cross_sections = {channel: None for channel in CHANNELS}
+
+    channel_regex = re.compile(
+        rf"^\s*({CHANNEL_PATTERN})\s+cross section"
+    )
+    value_regex = re.compile(
+        rf"\(Angs\^2\)\s*=\s*({NUMBER_PATTERN})"
+    )
+
+    current_channel = None
+
     with open(filepath, "r") as f:
         for line in f:
-            if "Total reaction cross section" in line and "(Angs^2)" in line:
-                match = re.search(r"\(Angs\^2\)\s*=\s*([0-9Ee\+\.-]+)", line)
-                if match:
-                    try:
-                        return float(match.group(1))
-                    except ValueError:
-                        continue
-    return None
+            channel_match = channel_regex.search(line)
+
+            if channel_match:
+                current_channel = channel_match.group(1)
+
+            value_match = value_regex.search(line)
+
+            if current_channel is not None and value_match:
+                cross_sections[current_channel] = float(value_match.group(1))
+                current_channel = None
+
+    return cross_sections
+
 
 def process_energy_folder(energy_folder, results):
     try:
-        energy_value = float(energy_folder.split("E")[-1])
+        energy_value = float(os.path.basename(energy_folder)[1:])
     except ValueError:
         return
+
     filepath = os.path.join(energy_folder, "cs_analysis.dat")
+
     if os.path.isfile(filepath):
-        sigma_ang = extract_sigma_angstroms(filepath)
-        if sigma_ang is not None:
-            results.append((energy_value, sigma_ang))
+        cross_sections = extract_channel_cross_sections(filepath)
+        results.append((energy_value, cross_sections))
+
 
 def main():
     results = []
-    for energy_folder in sorted(glob.glob("E*")):
+
+    for energy_folder in glob.glob("E*"):
         if os.path.isdir(energy_folder):
             process_energy_folder(energy_folder, results)
 
-    if results:
-        with open("sigma_by_energy.dat", "w") as f:
-            for energy, sigma in sorted(results):
-                f.write(f"{energy:.5f} {sigma:.6f}\n")
+    if not results:
+        return
+
+    with open("sigma_by_channel.dat", "w") as f:
+        f.write("# Energy(eV) CA+B AB+C A+B+C\n")
+
+        for energy, cross_sections in sorted(results):
+            values = [
+                cross_sections[channel]
+                if cross_sections[channel] is not None
+                else float("nan")
+                for channel in CHANNELS
+            ]
+
+            f.write(
+                f"{energy:.5f} "
+                f"{values[0]:.8e} "
+                f"{values[1]:.8e} "
+                f"{values[2]:.8e}\n"
+            )
+
 
 if __name__ == "__main__":
     main()
-
