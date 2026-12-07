@@ -37,7 +37,7 @@ def process_energy_folder(energy_folder, parent_results):
     for b_folder in bmax_dirs:
         b_val = float(os.path.basename(b_folder).split("B")[-1])
         print(b_val)
-        test_file = os.path.join(b_folder, "test_analys.out")
+        test_file = os.path.join(b_folder, "cs_analysis.dat")
         # print(test_file)
 
         if os.path.isfile(test_file):
